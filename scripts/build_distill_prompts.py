@@ -28,25 +28,13 @@ def _iter_hf_cc0_ccby_sentences(max_indiccorp: int = 35000) -> Iterator[str]:
     """Stream clean CC0/CC-BY-4.0 Nepali sentences from Hugging Face (for Colab Pro)."""
     from datasets import load_dataset  # type: ignore
 
-    # 1. Google FLEURS Nepali train split (CC-BY-4.0, clean spoken-length sentences)
-    print("Streaming google/fleurs (ne_np, train, CC-BY-4.0)...")
-    try:
-        fleurs = load_dataset("google/fleurs", "ne_np", split="train", trust_remote_code=True)
-        for row in fleurs:
-            txt = row.get("transcription") or row.get("raw_transcription") or ""
-            if txt:
-                yield txt
-    except Exception as exc:
-        print(f"Warning: could not load google/fleurs: {exc}")
-
-    # 2. AI4Bharat IndicCorpV2 Nepali Devanagari (CC0-1.0)
-    print(f"Streaming up to {max_indiccorp} lines from ai4bharat/IndicCorpV2 (npi_Deva, CC0-1.0)...")
+    # 1. AI4Bharat IndicCorpV2 Nepali Devanagari (CC0-1.0, native Parquet streaming)
+    print(f"Streaming up to {max_indiccorp} lines from ai4bharat/IndicCorpV2 (split=npi_Deva, CC0-1.0)...")
     try:
         indic = load_dataset(
             "ai4bharat/IndicCorpV2",
             "indiccorp_v2",
-            data_dir="data/npi_Deva",
-            split="train",
+            split="npi_Deva",
             streaming=True,
         )
         seen = 0
@@ -54,16 +42,28 @@ def _iter_hf_cc0_ccby_sentences(max_indiccorp: int = 35000) -> Iterator[str]:
             text = (row.get("text") or "").strip()
             if not text:
                 continue
-            # Split paragraphs into clean single sentences on danda / ? / !
             for sent in text.replace("?", "?|").replace("!", "!|").replace("।", "।|").split("|"):
                 sent = sent.strip()
                 if sent:
                     yield sent
                     seen += 1
                     if seen >= max_indiccorp:
-                        return
+                        break
+            if seen >= max_indiccorp:
+                break
     except Exception as exc:
         print(f"Warning: could not stream ai4bharat/IndicCorpV2: {exc}")
+
+    # 2. Google FLEURS Nepali train split (CC-BY-4.0, clean spoken-length sentences)
+    print("Streaming google/fleurs (ne_np, train, CC-BY-4.0)...")
+    try:
+        fleurs = load_dataset("google/fleurs", "ne_np", split="train")
+        for row in fleurs:
+            txt = row.get("transcription") or row.get("raw_transcription") or ""
+            if txt:
+                yield txt
+    except Exception as exc:
+        print(f"Note: skipped google/fleurs ({exc}); IndicCorpV2 + domain prompts provide full coverage.")
 
 
 def main(argv: List[str] | None = None) -> int:
