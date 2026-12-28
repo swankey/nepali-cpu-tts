@@ -1,0 +1,27 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+dist/
+build/
+.venv/
+venv/
+
+# Data, Audio & Model Checkpoints (keep repo lightweight; leading / preserves nepali_tts/data/)
+/data/
+/checkpoints/
+/models/
+/outputs/
+*.wav
+*.flac
+*.mp3
+*.onnx
+*.ckpt
+*.pt
+*.pth
+*.safetensors
+
+# Notebooks & OS
+.ipynb_checkpoints/
+.DS_Store
+Thumbs.db

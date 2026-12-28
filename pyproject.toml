@@ -1,0 +1,50 @@
+[build-system]
+requires = ["setuptools>=68.0", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "nepali-cpu-tts"
+version = "0.1.0"
+description = "Commercial-friendly (Apache-2.0), natural CPU-only Nepali + Nepanglish Text-to-Speech (Matcha-TTS + Vocos 24kHz ONNX + pure-Python Nepali Text Normalizer & Schwa-Aware G2P)."
+readme = "README.md"
+requires-python = ">=3.10"
+license = {text = "Apache-2.0"}
+authors = [
+    {name = "Nepali CPU TTS Contributors"}
+]
+keywords = ["nepali", "tts", "speech-synthesis", "g2p", "onnx", "cpu", "matcha-tts", "vocos", "nepal"]
+classifiers = [
+    "Development Status :: 3 - Alpha",
+    "Intended Audience :: Developers",
+    "License :: OSI Approved :: Apache Software License",
+    "Natural Language :: Nepali",
+    "Programming Language :: Python :: 3",
+    "Topic :: Multimedia :: Sound/Audio :: Speech",
+]
+
+# Core frontend has zero mandatory third-party dependencies!
+dependencies = []
+
+[project.optional-dependencies]
+runtime = [
+    "numpy>=1.24",
+    "onnxruntime>=1.18",
+    "soundfile>=0.12",
+]
+english = [
+    "cmudict>=1.0.24",
+]
+dev = [
+    "pytest>=8.0",
+    "ruff>=0.6",
+]
+
+[project.scripts]
+nepali-tts = "nepali_tts.runtime.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["."]
+include = ["nepali_tts*"]
+
+[tool.setuptools.package-data]
+"nepali_tts.frontend" = ["lexicon/*.json"]
