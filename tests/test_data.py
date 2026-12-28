@@ -8,7 +8,7 @@ from nepali_tts.data.prompt_curator import (
     curate_phoneme_balanced_prompts,
     generate_domain_nepanglish_prompts,
 )
-from nepali_tts.data.quality import compute_cer
+from nepali_tts.data.quality import compute_cer, compute_per
 
 
 class TestPromptCuratorAndQuality(unittest.TestCase):
@@ -35,6 +35,16 @@ class TestPromptCuratorAndQuality(unittest.TestCase):
         # Completely wrong hypothesis yields high CER
         cer_bad = compute_cer("नमस्ते, आजको मौसम राम्रो छ", "भोलि बिहान पानी पर्छ")
         self.assertGreater(cer_bad, 0.5)
+
+    def test_per_handles_nepanglish_script_mismatch(self) -> None:
+        # ASR often writes English words in Devanagari ('जुम मिटिङ' vs 'Zoom meeting').
+        # Raw CER penalizes script differences heavily, while IPA PER stays low!
+        ref = "आज साढे चार बजे Zoom meeting छ।"
+        hyp = "आज साढे चार बजे जुम मिटिङ छ।"
+        per = compute_per(ref, hyp)
+        cer = compute_cer(ref, hyp)
+        self.assertLess(per, 0.12)
+        self.assertLess(per, cer)
 
 
 if __name__ == "__main__":
